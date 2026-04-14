@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>傑西李佛摩操作策略｜股市傳奇的交易智慧</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #f97316;
+      --accent2: #fb923c;
+      --gold: #fbbf24;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --green: #22c55e;
+      --red: #ef4444;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      line-height: 1.7;
+    }
+
+    /* ── 投影片容器 ── */
+    .deck {
+      width: 100%;
+      height: 100vh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 40px 60px;
+      opacity: 0;
+      transform: translateX(60px);
+      transition: opacity .45s ease, transform .45s ease;
+      pointer-events: none;
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: all;
+    }
+
+    .slide.exit {
+      opacity: 0;
+      transform: translateX(-60px);
+    }
+
+    /* ── 頂部進度列 ── */
+    #progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 4px;
+      background: var(--accent);
+      transition: width .4s ease;
+      z-index: 100;
+    }
+
+    /* ── 頁碼 ── */
+    #page-num {
+      position: fixed;
+      top: 16px; right: 24px;
+      font-size: 13px;
+      color: var(--muted);
+      z-index: 100;
+    }
+
+    /* ── 導航按鈕 ── */
+    .nav {
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 16px;
+      z-index: 100;
+    }
+
+    .nav button {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 28px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background .2s, border-color .2s;
+    }
+
+    .nav button:hover { background: var(--border); border-color: var(--accent); }
+    .nav button:disabled { opacity: .3; cursor: default; }
+
+    /* ── 鍵盤提示 ── */
+    #key-hint {
+      position: fixed;
+      bottom: 32px; right: 24px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* ─────────────────────────────────── */
+    /* 封面  */
+    .cover { background: radial-gradient(ellipse at 30% 40%, #1e3a5f 0%, var(--bg) 70%); }
+    .cover .tag {
+      background: var(--accent);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      padding: 4px 14px;
+      border-radius: 20px;
+      margin-bottom: 24px;
+    }
+    .cover h1 {
+      font-size: clamp(2rem, 5vw, 3.6rem);
+      font-weight: 800;
+      line-height: 1.2;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .cover h1 span { color: var(--accent); }
+    .cover p {
+      font-size: 1.1rem;
+      color: var(--muted);
+      text-align: center;
+      max-width: 600px;
+    }
+    .cover .meta {
+      margin-top: 40px;
+      display: flex;
+      gap: 40px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .cover .meta strong { color: var(--text); display: block; font-size: 15px; }
+
+    /* ─────────────────────────────────── */
+    /* 共用標題區塊 */
+    .slide-header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+    .slide-header .num {
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .slide-header h2 {
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+      font-weight: 800;
+    }
+    .slide-header .sub {
+      font-size: .95rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* ─────────────────────────────────── */
+    /* 卡片格線 */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 100%; max-width: 860px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; width: 100%; max-width: 900px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; width: 100%; max-width: 900px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px 24px;
+    }
+    .card .icon { font-size: 2rem; margin-bottom: 10px; }
+    .card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 8px; color: var(--accent); }
+    .card p, .card li { font-size: .88rem; color: var(--muted); line-height: 1.6; }
+    .card ul { padding-left: 18px; }
+    .card ul li { margin-bottom: 4px; }
+
+    /* ─────────────────────────────────── */
+    /* 時間線 */
+    .timeline { width: 100%; max-width: 760px; }
+    .timeline-item {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 20px;
+      align-items: flex-start;
+    }
+    .timeline-dot {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+      font-size: .85rem;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .timeline-item .body h3 { font-size: .95rem; font-weight: 700; margin-bottom: 2px; }
+    .timeline-item .body p { font-size: .85rem; color: var(--muted); }
+
+    /* ─────────────────────────────────── */
+    /* 引言塊 */
+    blockquote {
+      border-left: 4px solid var(--accent);
+      padding: 16px 24px;
+      background: var(--card);
+      border-radius: 0 10px 10px 0;
+      margin: 16px 0;
+      font-size: 1.05rem;
+      font-style: italic;
+      max-width: 780px;
+      width: 100%;
+    }
+    blockquote footer {
+      margin-top: 8px;
+      font-size: .82rem;
+      color: var(--muted);
+      font-style: normal;
+    }
+
+    /* ─────────────────────────────────── */
+    /* 數字亮點 */
+    .stat-row {
+      display: flex;
+      gap: 24px;
+      justify-content: center;
+      width: 100%;
+      max-width: 800px;
+      flex-wrap: wrap;
+    }
+    .stat {
+      text-align: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 28px;
+      min-width: 150px;
+    }
+    .stat .val {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .stat .label { font-size: .8rem; color: var(--muted); margin-top: 6px; }
+
+    /* ─────────────────────────────────── */
+    /* 步驟列表 */
+    .steps { width: 100%; max-width: 760px; }
+    .step {
+      display: flex;
+      gap: 18px;
+      align-items: flex-start;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+    }
+    .step .snum {
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: var(--accent);
+      line-height: 1;
+      min-width: 32px;
+    }
+    .step .sbody h3 { font-size: .95rem; font-weight: 700; margin-bottom: 3px; }
+    .step .sbody p { font-size: .84rem; color: var(--muted); }
+
+    /* ─────────────────────────────────── */
+    /* 兩欄文字 + 圖示 */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      width: 100%;
+      max-width: 860px;
+    }
+    .two-col .col { display: flex; flex-direction: column; gap: 12px; }
+
+    /* ─────────────────────────────────── */
+    /* 十誡清單 */
+    .rules { width: 100%; max-width: 860px; }
+    .rule-item {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .rule-item:last-child { border-bottom: none; }
+    .rule-num { color: var(--accent); font-weight: 800; min-width: 28px; font-size: .95rem; }
+    .rule-text h3 { font-size: .9rem; font-weight: 700; margin-bottom: 2px; }
+    .rule-text p { font-size: .82rem; color: var(--muted); }
+
+    /* ─────────────────────────────────── */
+    /* 結語 */
+    .ending {
+      text-align: center;
+      max-width: 700px;
+    }
+    .ending h2 {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+    .ending h2 span { color: var(--accent); }
+    .ending p { font-size: 1rem; color: var(--muted); margin-bottom: 24px; }
+    .ending .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+    .pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: .83rem;
+      padding: 6px 16px;
+      border-radius: 20px;
+    }
+
+    /* accent highlights */
+    .hl { color: var(--accent); font-weight: 700; }
+    .hl-g { color: var(--green); font-weight: 700; }
+    .hl-r { color: var(--red); font-weight: 700; }
+    .hl-gold { color: var(--gold); font-weight: 700; }
+
+    /* 來源 footer */
+    .src-footer {
+      margin-top: 28px;
+      font-size: .75rem;
+      color: #475569;
+      text-align: center;
+    }
+
+    @media (max-width: 640px) {
+      .slide { padding: 24px 20px; }
+      .grid-2, .two-col { grid-template-columns: 1fr; }
+      .grid-3 { grid-template-columns: 1fr 1fr; }
+      .grid-4 { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+<div id="page-num">1 / 15</div>
+
+<div class="deck" id="deck">
+
+  <!-- ═══ 1. 封面 ═══ -->
+  <section class="slide cover active" id="s1">
+    <div class="tag">投資策略簡報</div>
+    <h1>傑西李佛摩<br><span>操作策略精髓</span></h1>
+    <p>從報價紙男孩到傳奇操盤手——揭開百年前最偉大投機客的交易智慧</p>
+    <div class="meta">
+      <div><strong>簡報長度</strong>約 15 分鐘</div>
+      <div><strong>主題</strong>股票操作哲學</div>
+      <div><strong>核心人物</strong>Jesse Livermore</div>
+    </div>
+  </section>
+
+  <!-- ═══ 2. 誰是傑西李佛摩 ═══ -->
+  <section class="slide" id="s2">
+    <div class="slide-header">
+      <div class="num">Slide 01</div>
+      <h2>誰是傑西李佛摩？</h2>
+      <p class="sub">Jesse Lauriston Livermore（1877–1940）</p>
+    </div>
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-dot">14</div>
+        <div class="body">
+          <h3>1891 ── 進入報價行</h3>
+          <p>以黑板抄寫員身份入行，靠記憶與觀察歸納出價格規律</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot">21</div>
+        <div class="body">
+          <h3>1897 ── 首次賺進 1,000 美元</h3>
+          <p>在「水桶店（Bucket Shop）」短線操作，成績超越幾乎所有人</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot">30</div>
+        <div class="body">
+          <h3>1907 ── 恐慌中賺進 300 萬美元</h3>
+          <p>放空市場、精準抓住崩盤；摩根大通親自請他停手，以免加速恐慌</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot">52</div>
+        <div class="body">
+          <h3>1929 ── 大崩盤獲利 1 億美元</h3>
+          <p>放空道瓊，成為當時史上最大單次獲利之一，約等值今日 <span class="hl">15 億美元</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 3. 核心哲學 ═══ -->
+  <section class="slide" id="s3">
+    <div class="slide-header">
+      <div class="num">Slide 02</div>
+      <h2>操作的核心哲學</h2>
+      <p class="sub">李佛摩的三大信仰</p>
+    </div>
+    <blockquote>
+      「市場永遠是對的；只有我的看法可能是錯的。」
+      <footer>── 傑西李佛摩《股票作手回憶錄》（Reminiscences of a Stock Operator）</footer>
+    </blockquote>
+    <div class="grid-3" style="max-width:860px; margin-top: 8px;">
+      <div class="card">
+        <div class="icon">📈</div>
+        <h3>趨勢為王</h3>
+        <p>只在大趨勢（Major Trend）方向操作；逆勢是最大的錯誤</p>
+      </div>
+      <div class="card">
+        <div class="icon">⏱</div>
+        <h3>時機即一切</h3>
+        <p>正確的股票、錯誤的時機也會虧損；<strong>等待</strong>是技術的一部分</p>
+      </div>
+      <div class="card">
+        <div class="icon">🧠</div>
+        <h3>心理控制</h3>
+        <p>最大的敵人是自己——恐懼與貪婪是帳戶殺手</p>
+      </div>
+    </div>
+    <div class="src-footer">來源：Edwin Lefevre, <em>Reminiscences of a Stock Operator</em> (1923)</div>
+  </section>
+
+  <!-- ═══ 4. 順勢操作 ═══ -->
+  <section class="slide" id="s4">
+    <div class="slide-header">
+      <div class="num">Slide 03</div>
+      <h2>順勢操作</h2>
+      <p class="sub">Trend Following ── 永不與趨勢作對</p>
+    </div>
+    <div class="two-col">
+      <div class="col">
+        <div class="card">
+          <h3>🔺 多頭市場（Bull Market）</h3>
+          <ul>
+            <li>只做多（買進）</li>
+            <li>不因「漲多」就放空</li>
+            <li>等趨勢明確翻轉才出場</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>🔻 空頭市場（Bear Market）</h3>
+          <ul>
+            <li>只做空（放空）</li>
+            <li>不因「跌多」就做多</li>
+            <li>等趨勢止跌翻多才回補</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col">
+        <blockquote style="margin:0;">
+          「聰明錢不是靠看多看空，而是靠<span class="hl">判斷大方向</span>並堅持到底。」
+        </blockquote>
+        <div class="card">
+          <h3>📌 三層趨勢架構</h3>
+          <ul>
+            <li><span class="hl">主趨勢（Primary）</span>：月至年，主要操作依據</li>
+            <li><span class="hl-gold">次趨勢（Secondary）</span>：週，可短暫回調</li>
+            <li>小趨勢（Minor）：日，多為雜訊，忽略</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="src-footer">來源：Jesse Livermore, <em>How to Trade in Stocks</em> (1940)</div>
+  </section>
+
+  <!-- ═══ 5. 關鍵點理論 ═══ -->
+  <section class="slide" id="s5">
+    <div class="slide-header">
+      <div class="num">Slide 04</div>
+      <h2>關鍵點理論</h2>
+      <p class="sub">Pivot Points ── 最低風險的買賣時機</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="snum">①</div>
+        <div class="sbody">
+          <h3>突破型關鍵點（Breakout Pivot）</h3>
+          <p>股價在<strong>高量</strong>突破近期盤整區高點 → 進場做多訊號；此時趨勢剛啟動，阻力最小</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="snum">②</div>
+        <div class="sbody">
+          <h3>回撤確認點（Correction Pivot）</h3>
+          <p>突破後回撤，<strong>不破前高</strong>再度上攻 → 第二波進場機會；確認支撐有效</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="snum">③</div>
+        <div class="sbody">
+          <h3>反轉關鍵點（Reversal Pivot）</h3>
+          <p>跌破重要支撐且<strong>無力反彈</strong> → 出場或轉空訊號；趨勢已改變</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="snum">⚠</div>
+        <div class="sbody">
+          <h3>關鍵條件：成交量（Volume）</h3>
+          <p>突破必須有<span class="hl">放量</span>配合；縮量突破是陷阱，李佛摩絕不追</p>
+        </div>
+      </div>
+    </div>
+    <div class="src-footer">來源：Jesse Livermore, <em>How to Trade in Stocks</em> (1940)；Richard Smitten, <em>Trade Like Jesse Livermore</em> (2005)</div>
+  </section>
+
+  <!-- ═══ 6. 金字塔加碼法 ═══ -->
+  <section class="slide" id="s6">
+    <div class="slide-header">
+      <div class="num">Slide 05</div>
+      <h2>金字塔加碼法</h2>
+      <p class="sub">Pyramiding ── 贏家才有資格加碼</p>
+    </div>
+    <div class="stat-row" style="margin-bottom: 24px;">
+      <div class="stat"><div class="val">40%</div><div class="label">第一筆（試探倉）</div></div>
+      <div class="stat"><div class="val">30%</div><div class="label">第二筆（確認後）</div></div>
+      <div class="stat"><div class="val">20%</div><div class="label">第三筆（趨勢加速）</div></div>
+      <div class="stat"><div class="val">10%</div><div class="label">第四筆（最後補強）</div></div>
+    </div>
+    <div class="two-col" style="max-width: 800px;">
+      <div class="card">
+        <h3>✅ 正確金字塔</h3>
+        <ul>
+          <li>每次加碼必須在<strong>獲利</strong>狀態</li>
+          <li>加碼價格<strong>高於前一次</strong>買點</li>
+          <li>每筆加碼量<strong>遞減</strong>（正金字塔）</li>
+          <li>均價持續上升，但風險仍可控</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>❌ 危險的「攤平」</h3>
+        <ul>
+          <li>在虧損時加碼（倒金字塔）</li>
+          <li>一旦趨勢反轉，損失<strong>倍數放大</strong></li>
+          <li>李佛摩視攤平為「致命錯誤」</li>
+          <li>曾因違反此原則而三度破產</li>
+        </ul>
+      </div>
+    </div>
+    <div class="src-footer">來源：Jesse Livermore, <em>How to Trade in Stocks</em> (1940)</div>
+  </section>
+
+  <!-- ═══ 7. 資金管理 ═══ -->
+  <section class="slide" id="s7">
+    <div class="slide-header">
+      <div class="num">Slide 06</div>
+      <h2>資金管理原則</h2>
+      <p class="sub">Money Management ── 生存才能獲利</p>
+    </div>
+    <div class="grid-2" style="max-width:860px;">
+      <div class="card">
+        <div class="icon">💰</div>
+        <h3>單筆最大風險</h3>
+        <p>每一筆交易<strong>損失上限為總資金的 10%</strong>，不超過此上限絕不加碼虧損部位</p>
+      </div>
+      <div class="card">
+        <div class="icon">🎯</div>
+        <h3>集中持倉</h3>
+        <p>只持有<strong>少數幾檔最強股</strong>，不分散到無數個部位；「多分散多迷失」</p>
+      </div>
+      <div class="card">
+        <div class="icon">💵</div>
+        <h3>保留現金</h3>
+        <p>隨時保持<strong>至少 50% 現金</strong>，等待真正的機會；大機會才全力出擊</p>
+      </div>
+      <div class="card">
+        <div class="icon">🏦</div>
+        <h3>獲利轉移保護</h3>
+        <p>大賺後將部分資金<strong>存入獨立帳戶</strong>，不再動用；避免大賺後全賠回去</p>
+      </div>
+    </div>
+    <blockquote style="max-width:860px; margin-top:12px; font-size: .9rem;">
+      「市場給你錢，你要學會把它<span class="hl">存起來</span>，而不是全部再押回去。」
+    </blockquote>
+    <div class="src-footer">來源：Jesse Livermore, <em>How to Trade in Stocks</em> (1940)；Mark Minervini, <em>Think &amp; Trade Like a Champion</em> (2017)</div>
+  </section>
+
+  <!-- ═══ 8. 停損紀律 ═══ -->
+  <section class="slide" id="s8">
+    <div class="slide-header">
+      <div class="num">Slide 07</div>
+      <h2>停損紀律</h2>
+      <p class="sub">Stop-Loss ── 第一筆損失永遠是最小的損失</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="snum">法則</div>
+        <div class="sbody">
+          <h3>在進場前就決定停損點</h3>
+          <p>停損不是情緒決定，而是<strong>計劃的一部分</strong>；進場前設好，絕不臨時移動</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="snum">觸發</div>
+        <div class="sbody">
+          <h3>跌破關鍵點 → 立即出場</h3>
+          <p>無論「感覺」如何，股價跌破設定的支撐或關鍵點，<span class="hl-r">馬上執行，不猶豫</span></p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="snum">心態</div>
+        <div class="sbody">
+          <h3>停損是買保險，不是認輸</h3>
+          <p>李佛摩說：「我虧損過數百萬，但每次都因為<strong>嚴守停損</strong>而得以重新站起來」</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="snum">錯誤</div>
+        <div class="sbody">
+          <h3>「等它漲回來」是毀滅的開始</h3>
+          <p>小損失拖成大損失，最終資金耗盡；<span class="hl-r">希望不是策略</span></p>
+        </div>
+      </div>
+    </div>
+    <div class="src-footer">來源：Edwin Lefevre, <em>Reminiscences of a Stock Operator</em> (1923)</div>
+  </section>
+
+  <!-- ═══ 9. 時間因素 ═══ -->
+  <section class="slide" id="s9">
+    <div class="slide-header">
+      <div class="num">Slide 08</div>
+      <h2>時間因素</h2>
+      <p class="sub">Timing ── 等待是最有紀律的操作</p>
+    </div>
+    <blockquote>
+      「我靠<span class="hl">坐著等待</span>賺了大錢，不是靠思考。懂得等待，才是真正的高手。」
+    </blockquote>
+    <div class="grid-3" style="margin-top: 8px;">
+      <div class="card">
+        <div class="icon">🚫</div>
+        <h3>不交易的時機</h3>
+        <ul>
+          <li>趨勢不明確時</li>
+          <li>行情橫盤整理</li>
+          <li>消息事件前後</li>
+          <li>自己感到困惑時</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="icon">✅</div>
+        <h3>應該進場的時機</h3>
+        <ul>
+          <li>關鍵點突破成立</li>
+          <li>大盤方向明確</li>
+          <li>產業龍頭帶領</li>
+          <li>成交量配合</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="icon">💡</div>
+        <h3>等待的心理</h3>
+        <ul>
+          <li>現金也是倉位</li>
+          <li>不交易≠沒在工作</li>
+          <li>等待是主動決定</li>
+          <li>機會永遠會再來</li>
+        </ul>
+      </div>
+    </div>
+    <div class="src-footer">來源：Edwin Lefevre, <em>Reminiscences of a Stock Operator</em> (1923)</div>
+  </section>
+
+  <!-- ═══ 10. 市場領頭羊策略 ═══ -->
+  <section class="slide" id="s10">
+    <div class="slide-header">
+      <div class="num">Slide 09</div>
+      <h2>市場領頭羊策略</h2>
+      <p class="sub">Leading Stocks ── 買最強，放最弱</p>
+    </div>
+    <div class="two-col">
+      <div class="col">
+        <div class="card">
+          <h3>📌 選股核心原則</h3>
+          <ul>
+            <li>只買<strong>該產業的龍頭股</strong>，不買落後股</li>
+            <li>多頭時，強股會比大盤漲更多</li>
+            <li>空頭時，弱股會比大盤跌更慘</li>
+            <li>「最強的馬跑得最快」</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>🔍 如何找領頭羊</h3>
+          <ul>
+            <li>大盤下跌時，<strong>抗跌最強</strong>的股票</li>
+            <li>大盤反彈時，<strong>漲幅最大</strong>的股票</li>
+            <li>52 週高點附近的強勢股</li>
+            <li>產業輪動中最先啟動的族群</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col">
+        <blockquote style="margin:0 0 12px 0;">
+          「如果鋼鐵股是市場最強的產業，就買<span class="hl">最強的鋼鐵股</span>，而不是最便宜的。」
+        </blockquote>
+        <div class="card">
+          <h3>⚠ 常見錯誤</h3>
+          <ul>
+            <li>買「便宜」的落後股，以為它補漲</li>
+            <li>錯誤：強者恆強，弱者補漲機率極低</li>
+            <li>「便宜貨」往往有其便宜的理由</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="src-footer">來源：Jesse Livermore, <em>How to Trade in Stocks</em> (1940)</div>
+  </section>
+
+  <!-- ═══ 11. 情緒管理 ═══ -->
+  <section class="slide" id="s11">
+    <div class="slide-header">
+      <div class="num">Slide 10</div>
+      <h2>情緒管理與心理控制</h2>
+      <p class="sub">Psychology ── 擊敗市場前，先擊敗自己</p>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>😨 恐懼（Fear）的陷阱</h3>
+        <ul>
+          <li>在該買時不敢買</li>
+          <li>帳上小賺就急忙了結</li>
+          <li>害怕虧損而推遲停損</li>
+          <li>結果：<span class="hl-r">賺小虧大</span></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>🤑 貪婪（Greed）的陷阱</h3>
+        <ul>
+          <li>趨勢已轉還不願出場</li>
+          <li>重複把獲利全押回市場</li>
+          <li>聽「明牌」沖動進場</li>
+          <li>結果：<span class="hl-r">大賺又全賠回去</span></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>💬 市場謠言與消息</h3>
+        <ul>
+          <li>李佛摩<strong>不聽小道消息</strong></li>
+          <li>只相信「價格的語言」</li>
+          <li>消息是事後解釋，不是預測工具</li>
+          <li>「買謠言，賣事實（Buy the rumor, sell the news）」</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>🔄 建立機械式紀律</h3>
+        <ul>
+          <li>制定交易計劃並嚴格執行</li>
+          <li>每次交易後<strong>記錄原因與結果</strong></li>
+          <li>自我檢視，而不是責怪市場</li>
+          <li>情緒波動大時，<strong>減少倉位</strong></li>
+        </ul>
+      </div>
+    </div>
+    <div class="src-footer">來源：Edwin Lefevre, <em>Reminiscences of a Stock Operator</em> (1923)</div>
+  </section>
+
+  <!-- ═══ 12. 十大操作法則 ═══ -->
+  <section class="slide" id="s12">
+    <div class="slide-header">
+      <div class="num">Slide 11</div>
+      <h2>十大操作法則</h2>
+      <p class="sub">李佛摩精煉出的核心規則</p>
+    </div>
+    <div class="rules">
+      <div class="rule-item"><span class="rule-num">01</span><div class="rule-text"><h3>只在趨勢方向操作</h3><p>多頭做多，空頭做空，不逆勢</p></div></div>
+      <div class="rule-item"><span class="rule-num">02</span><div class="rule-text"><h3>等待關鍵點才進場</h3><p>不在中途進場，等突破確認再行動</p></div></div>
+      <div class="rule-item"><span class="rule-num">03</span><div class="rule-text"><h3>用獲利加碼，不攤平虧損</h3><p>金字塔向上加碼，永不向下攤平</p></div></div>
+      <div class="rule-item"><span class="rule-num">04</span><div class="rule-text"><h3>嚴格執行停損</h3><p>設定前就決定，觸發時立即出場</p></div></div>
+      <div class="rule-item"><span class="rule-num">05</span><div class="rule-text"><h3>讓獲利奔跑，快速了結虧損</h3><p>Cut losses short, let profits run</p></div></div>
+      <div class="rule-item"><span class="rule-num">06</span><div class="rule-text"><h3>只買最強的領頭股</h3><p>不貪便宜，買同類中最強的那一檔</p></div></div>
+      <div class="rule-item"><span class="rule-num">07</span><div class="rule-text"><h3>保持現金，等待大機會</h3><p>隨時備戰，不強迫自己一直在場</p></div></div>
+      <div class="rule-item"><span class="rule-num">08</span><div class="rule-text"><h3>不聽小道消息與明牌</h3><p>只相信價格與成交量說的話</p></div></div>
+      <div class="rule-item"><span class="rule-num">09</span><div class="rule-text"><h3>控制情緒，機械化執行</h3><p>恐懼與貪婪是最大的帳戶殺手</p></div></div>
+      <div class="rule-item"><span class="rule-num">10</span><div class="rule-text"><h3>保護獲利，存入保護帳戶</h3><p>大賺後部分資金不再投入市場</p></div></div>
+    </div>
+  </section>
+
+  <!-- ═══ 13. 失敗與教訓 ═══ -->
+  <section class="slide" id="s13">
+    <div class="slide-header">
+      <div class="num">Slide 12</div>
+      <h2>失敗與教訓</h2>
+      <p class="sub">他的錯誤，是我們最寶貴的學費</p>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <div class="icon">💸</div>
+        <h3>三度破產</h3>
+        <p>1901、1907、1915 年均曾歸零——每次都因違反自己的規則：<strong>攤平虧損部位</strong></p>
+      </div>
+      <div class="card">
+        <div class="icon">👂</div>
+        <h3>相信外人建議</h3>
+        <p>聽信朋友「棉花市場」的小道消息，違反只操作熟悉市場的原則，損失慘重</p>
+      </div>
+      <div class="card">
+        <div class="icon">😤</div>
+        <h3>情緒交易</h3>
+        <p>在憤怒或過度自信時加大倉位，結果大賠；情緒是策略的毒藥</p>
+      </div>
+    </div>
+    <blockquote style="margin-top: 16px;">
+      「我犯的每一個大錯，<span class="hl">都是在違反我自己的規則時發生的</span>。市場從不欠我什麼——是我欠自己一個清醒。」
+    </blockquote>
+    <div class="stat-row" style="margin-top: 12px;">
+      <div class="stat"><div class="val" style="color:var(--red)">3×</div><div class="label">破產次數</div></div>
+      <div class="stat"><div class="val" style="color:var(--green)">3×</div><div class="label">重新崛起</div></div>
+      <div class="stat"><div class="val">1億+</div><div class="label">1929 年獲利（美元）</div></div>
+    </div>
+    <div class="src-footer">來源：Richard Smitten, <em>Jesse Livermore: World's Greatest Stock Trader</em> (2001)</div>
+  </section>
+
+  <!-- ═══ 14. 現代應用 ═══ -->
+  <section class="slide" id="s14">
+    <div class="slide-header">
+      <div class="num">Slide 13</div>
+      <h2>現代投資人的應用</h2>
+      <p class="sub">百年智慧如何套用在今天的台灣股市</p>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>📊 趨勢判斷工具</h3>
+        <ul>
+          <li>週 K 線 + 月 K 線判斷主趨勢</li>
+          <li>均線方向（MA20/MA60）確認多空</li>
+          <li>大盤指數（加權指數）為主要參考</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>🎯 關鍵點現代化</h3>
+        <ul>
+          <li>技術分析：箱型突破、頸線突破</li>
+          <li>量能配合：突破時成交量 >1.5 倍均量</li>
+          <li>Minervini、O'Neil 的 VCP 型態即是延伸</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>💹 台股實作建議</h3>
+        <ul>
+          <li>選產業主題（AI、電動車）→ 找龍頭股</li>
+          <li>融券放空用於明確空頭趨勢</li>
+          <li>每筆風險控制在帳戶 <strong>5–10%</strong></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>🧰 延伸閱讀</h3>
+        <ul>
+          <li>《股票作手回憶錄》── Lefevre（必讀）</li>
+          <li>《超級強勢股》── Minervini</li>
+          <li>《笑傲股市》── William O'Neil</li>
+          <li><em>How to Trade in Stocks</em> ── Livermore</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 15. 結語 ═══ -->
+  <section class="slide" id="s15">
+    <div class="slide-header">
+      <div class="num">Slide 14</div>
+      <h2>總結</h2>
+    </div>
+    <div class="ending">
+      <h2>市場永遠<span>有機會</span><br>紀律才是優勢</h2>
+      <p>傑西李佛摩的策略核心，不是預測市場，而是<br><strong>在正確的時機、正確的方向、用正確的資金管理出手</strong>。</p>
+      <div class="pills">
+        <span class="pill">✅ 順勢操作</span>
+        <span class="pill">✅ 關鍵點進場</span>
+        <span class="pill">✅ 金字塔加碼</span>
+        <span class="pill">✅ 嚴守停損</span>
+        <span class="pill">✅ 選領頭股</span>
+        <span class="pill">✅ 控制情緒</span>
+        <span class="pill">✅ 保留現金</span>
+        <span class="pill">✅ 保護獲利</span>
+      </div>
+      <blockquote style="margin: 24px auto 0; font-size: 1rem; max-width: 600px;">
+        「投機並非賭博。<span class="hl">賭博是在不確定中碰運氣；投機是在有根據的判斷下承擔風險。</span>」
+        <footer>── 傑西李佛摩</footer>
+      </blockquote>
+    </div>
+    <footer style="margin-top: 32px; font-size: .75rem; color: #475569; text-align: center;">
+      <strong>資料來源：</strong>Edwin Lefevre <em>Reminiscences of a Stock Operator</em> (1923) ／ Jesse Livermore <em>How to Trade in Stocks</em> (1940) ／ Richard Smitten <em>Jesse Livermore: World's Greatest Stock Trader</em> (2001) ／ Mark Minervini <em>Trade Like a Stock Market Wizard</em> (2013)
+    </footer>
+  </section>
+
+</div><!-- /deck -->
+
+<div class="nav">
+  <button id="prev" onclick="move(-1)" disabled>← 上一頁</button>
+  <button id="next" onclick="move(1)">下一頁 →</button>
+</div>
+
+<div id="key-hint">← → 鍵盤切換</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let cur = 0;
+
+  function move(dir) {
+    const next = cur + dir;
+    if (next < 0 || next >= total) return;
+
+    slides[cur].classList.remove('active');
+    slides[cur].classList.add('exit');
+    setTimeout(() => slides[cur - dir + dir - dir].classList.remove('exit'), 500);
+
+    cur = next;
+    slides[cur].classList.add('active');
+
+    // cleanup exit
+    slides.forEach((s, i) => { if (i !== cur) { setTimeout(() => s.classList.remove('exit'), 500); } });
+
+    update();
+  }
+
+  function update() {
+    document.getElementById('page-num').textContent = (cur + 1) + ' / ' + total;
+    document.getElementById('prev').disabled = cur === 0;
+    document.getElementById('next').disabled = cur === total - 1;
+    document.getElementById('progress-bar').style.width = ((cur + 1) / total * 100) + '%';
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') move(1);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') move(-1);
+  });
+
+  update();
+</script>
+</body>
+</html>
