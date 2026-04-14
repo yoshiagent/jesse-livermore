@@ -90,6 +90,27 @@
       display: flex;
       gap: 16px;
       z-index: 100;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .nav.dragging {
+      cursor: grabbing;
+      opacity: .85;
+    }
+
+    /* 拖曳把手提示 */
+    .nav::before {
+      content: '⠿';
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 14px;
+      color: var(--muted);
+      opacity: .5;
+      pointer-events: none;
     }
 
     .nav button {
@@ -956,6 +977,60 @@
   });
 
   update();
+
+  /* ── 導航列拖曳 ── */
+  (function () {
+    const nav = document.querySelector('.nav');
+    let dragging = false;
+    let startX, startY, origLeft, origTop;
+
+    // 初始化絕對位置（將 bottom/left % 轉換成 px）
+    function initPos() {
+      const r = nav.getBoundingClientRect();
+      nav.style.left   = r.left + 'px';
+      nav.style.top    = r.top  + 'px';
+      nav.style.bottom = 'auto';
+      nav.style.transform = 'none';
+    }
+
+    function onDown(e) {
+      // 只在拖曳 .nav 本身（不是按鈕）時啟動
+      if (e.target.tagName === 'BUTTON') return;
+      e.preventDefault();
+      if (!nav.style.top || nav.style.top === '') initPos();
+      dragging = true;
+      nav.classList.add('dragging');
+      const client = e.touches ? e.touches[0] : e;
+      startX   = client.clientX;
+      startY   = client.clientY;
+      origLeft = parseFloat(nav.style.left);
+      origTop  = parseFloat(nav.style.top);
+    }
+
+    function onMove(e) {
+      if (!dragging) return;
+      e.preventDefault();
+      const client = e.touches ? e.touches[0] : e;
+      const dx = client.clientX - startX;
+      const dy = client.clientY - startY;
+      const maxX = window.innerWidth  - nav.offsetWidth;
+      const maxY = window.innerHeight - nav.offsetHeight;
+      nav.style.left = Math.min(Math.max(0, origLeft + dx), maxX) + 'px';
+      nav.style.top  = Math.min(Math.max(0, origTop  + dy), maxY) + 'px';
+    }
+
+    function onUp() {
+      dragging = false;
+      nav.classList.remove('dragging');
+    }
+
+    nav.addEventListener('mousedown',  onDown);
+    nav.addEventListener('touchstart', onDown, { passive: false });
+    document.addEventListener('mousemove',  onMove);
+    document.addEventListener('touchmove',  onMove, { passive: false });
+    document.addEventListener('mouseup',    onUp);
+    document.addEventListener('touchend',   onUp);
+  })();
 </script>
 </body>
 </html>
